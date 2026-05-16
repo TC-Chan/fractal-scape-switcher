@@ -1,0 +1,15 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio / user-local files
+.vs/
+*.user
+
+# Temporary inspection artifacts
+_extracted_app_icon.png
+_expected_black_icon.png
+
+# OS noise
+Thumbs.db
+Desktop.ini
