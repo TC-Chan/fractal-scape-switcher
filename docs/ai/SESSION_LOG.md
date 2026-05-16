@@ -1,0 +1,188 @@
+# Session Log
+
+## 2026-05-16 - Project Kickoff Documentation
+
+Summary:
+
+- Created the initial documentation structure for future human and AI collaboration.
+- Captured current product direction, requirements, technical constraints, open questions, and protocol findings.
+- No production code changes were made.
+
+Current state:
+
+- Project is still in discovery-to-requirements phase.
+- Existing code is diagnostic-focused.
+- The next implementation step should be a dry-run state detector before any real audio switching.
+
+Important source observations:
+
+- Fractal Scape dongle appears as VID `0x36BC`, PID `0x0001`.
+- Candidate status HID interface: usage page `0xFF00`, usage `0x0001`, 64-byte input/output reports.
+- Recent active polling logs show successful `WriteFile` probes using report ID `0x02` and command bytes beginning `F1 21`.
+
+## 2026-05-16 - Requirement Direction From User
+
+Summary:
+
+- User clarified the desired app shape and behavior.
+- The app should be an executable with no main UI, running only from the taskbar/system tray.
+- Headphone status should be reduced to two user-facing states: on and off.
+- "Can read status" means headphone on; "cannot read status" means headphone off.
+- The app should switch Windows audio output to the headphone when on and to the default device when off.
+- The app should send a notification whenever switching happens.
+
+Follow-up clarifications:
+
+- The headphone-off target should be the specific non-headphone output device selected by the user in Windows audio output settings.
+- If Windows cannot reliably expose that choice after the app switches to the headphone, ask a follow-up or use configuration for the target device.
+- Switching should happen as fast as possible, with only enough debounce to avoid rapid flapping or system issues.
+- Rapid flapping means repeated on/off/on/off transitions in a short period, usually from brief read failures rather than real physical state changes.
+- The first tray menu only needs Exit.
+- Notifications should use whichever implementation is easiest and reliable first.
+- Do not switch communications devices or microphones; only switch normal audio output/speaker devices.
+
+Additional clarifications:
+
+- Do not show a confirmation window before switching.
+- Proposed debounce is `500 ms`, adjustable up to `1000 ms` if testing shows false switches.
+- Tray menu should include read-only status, such as `Device: On` or `Device: Off`, plus Exit.
+- Use the Fractal Design logo as the tray icon if an asset is available and acceptable to use.
+- Use only the Fractal Design geometric mark for the tray icon; do not include the Fractal Design text/wordmark.
+- Tray icon should automatically adapt to Windows theme: black logo for Light Mode and white logo for Dark Mode.
+- To validate default output detection, capture the current normal render endpoint before headphone switching, switch to the headphone, then verify whether Windows still exposes the previous selected non-headphone endpoint by ID/friendly name.
+
+Notification clarification:
+
+- Successful switch notifications should clearly label the target output device, for example `Audio Device Switched to: Fractal Scape`.
+- If restore to the original/default non-headphone output fails because that device is gone, show a warning notification and keep Fractal Scape as the active output.
+
+## 2026-05-16 - Initial Production Build
+
+Summary:
+
+- Created the first production app under `src/FractalAudioSwitcher`.
+- Added a `.NET 8` Windows Forms tray executable with no main window.
+- Added config and logging under `%APPDATA%\FractalAudioSwitcher\config.json` and `%LOCALAPPDATA%\FractalAudioSwitcher\logs`.
+- Added HID enumeration and `02 F1 21` polling for VID `0x36BC`, PID `0x0001`.
+- Added Core Audio render endpoint enumeration and default render switching for Console and Multimedia roles only.
+- Added debounced switch decisions, tray status, Exit menu item, balloon notifications, and theme-aware tray icon loading from black/white geometric mark assets.
+- Added `--diagnose` mode for one-shot verification without leaving the tray app running.
+
+Verification:
+
+- `dotnet build FractalAudioSwitcher.slnx` succeeded with 0 warnings and 0 errors.
+- `dotnet run --project src\FractalAudioSwitcher\FractalAudioSwitcher.csproj -- --diagnose` succeeded.
+- Diagnostic run found active render endpoints including `Headset Earphone (Fractal Scape Dongle)` and current default `Speakers (Beosound Explore)`.
+- Diagnostic HID poll returned `Headset: Off | F1 21 status poll timed out.`
+
+Notes:
+
+- Active switching is enabled by default (`DryRun = false`) because the user approved phases 1-9 without the earlier safety delay.
+- Restore target is captured automatically from the current non-headphone default before the first switch to the Fractal endpoint.
+- If restore target is unavailable, the app warns and keeps Fractal Scape active.
+
+## 2026-05-16 - Switching Failure Fix
+
+Summary:
+
+- Fixed the `IPolicyConfig` COM interface layout by adding the missing `ResetDeviceFormat` slot before `SetDeviceFormat`.
+- Added switch-attempt failure notifications when Windows rejects a real switch request.
+- Changed switch state bookkeeping so failed attempts can retry instead of being treated as completed.
+- Suppressed the initial false restore warning when the app starts in `Off` state without a captured restore target.
+- Added direct switching diagnostics:
+  - `--test-switch-current-defaults`
+  - `--test-switch <name hint>`
+
+Verification:
+
+- `dotnet build FractalAudioSwitcher.slnx` succeeded with 0 warnings and 0 errors.
+- `dotnet run --project src\FractalAudioSwitcher\FractalAudioSwitcher.csproj -- --test-switch Fractal` switched Console and Multimedia defaults to `Headset Earphone (Fractal Scape Dongle)` with HRESULT `0x00000000` and verified both roles.
+- `dotnet run --project src\FractalAudioSwitcher\FractalAudioSwitcher.csproj -- --test-switch Beosound` restored Console and Multimedia defaults to `Speakers (Beosound Explore)` with HRESULT `0x00000000` and verified both roles.
+- Published updated executable to `publish\FractalAudioSwitcher`.
+
+## 2026-05-16 - Core Functionality Validated
+
+Summary:
+
+- User confirmed the functionality is working perfectly.
+- Headset on/off detection is correct.
+- Audio output switching now works.
+- Future work should avoid changing the main logic and focus on small UX tasks such as notification behavior, switching speed, tray logo/icon polish, and related ergonomics.
+
+## 2026-05-16 - Notification Text And Popup Polish
+
+Summary:
+
+- Replaced native tray balloon notifications with a lightweight custom WinForms popup.
+- Success notifications now show a solid green dot.
+- Warning/failure notifications now show a solid red dot.
+- Popup duration is now 2 seconds.
+- Updated notification text for switch failure, restore failure, and missing Fractal output without changing detection or switching logic.
+
+Verification:
+
+- `dotnet build FractalAudioSwitcher.slnx` succeeded with 0 warnings and 0 errors.
+- Published updated executable to `publish\FractalAudioSwitcher`.
+
+## 2026-05-16 - Reverted To Native Text-Only Notifications
+
+Summary:
+
+- Removed the custom borderless notification popup and colored dot UI because it rendered incorrectly.
+- Restored native Windows tray balloon notifications.
+- Notifications now use `ToolTipIcon.None`, keep the shortened text, and use a 2 second duration.
+- No detection or switching logic was changed.
+
+Verification:
+
+- `dotnet build FractalAudioSwitcher.slnx` succeeded with 0 warnings and 0 errors.
+- Published updated executable to `publish\FractalAudioSwitcher`.
+
+## 2026-05-16 - App Executable Icon Update
+
+Summary:
+
+- Added `icon_black.ico` generated from the supplied black Fractal logo.
+- Changed the embedded executable icon to use the black `.ico`.
+- Left runtime tray icon theme behavior unchanged.
+- No detection, switching, or notification logic was changed.
+
+Verification:
+
+- `dotnet build FractalAudioSwitcher.slnx` succeeded with 0 warnings and 0 errors.
+- Published updated executable to `publish\FractalAudioSwitcher`.
+
+## 2026-05-16 - Start With Windows Toggle
+
+Summary:
+
+- Added a per-user Windows startup registration feature using `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+- Added a checkable tray menu item: `Start with Windows`.
+- The feature writes/removes the current executable path and does not require admin rights.
+- No headset detection, switching, or notification logic was changed.
+
+Verification:
+
+- `dotnet build FractalAudioSwitcher.slnx` succeeded with 0 warnings and 0 errors.
+- Published updated executable to `publish\FractalAudioSwitcher`.
+
+## 2026-05-16 - Reference Folder Removed
+
+Summary:
+
+- Confirmed production source and solution do not reference `reference/`.
+- Deleted the raw `reference/` folder containing early hypothesis and external reference materials.
+- Kept project documentation that summarizes the reference findings for future context.
+
+Verification:
+
+- `dotnet build FractalAudioSwitcher.slnx` succeeded with 0 warnings and 0 errors after deletion.
+
+## 2026-05-16 - Initial Build Officially Complete
+
+Summary:
+
+- User declared the project has officially finished the initial build stage.
+- Documentation was updated to reflect that the app is now a validated functional build rather than a kickoff/pre-coding project.
+- Future work should be treated as UX polish, packaging/distribution, startup ergonomics, or confirmed bug fixes.
+- The main headset detection and Core Audio switching path remains frozen unless a real regression is found.
