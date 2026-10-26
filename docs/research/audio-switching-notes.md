@@ -1,8 +1,14 @@
 # Audio Switching Notes
 
-Status: Draft
+Status: historical research with current implementation summary added 2026-10-26.
 
-## Current Code
+## Production Implementation
+
+Production code under `src/FractalAudioSwitcher/Audio/CoreAudioController.cs` enumerates render endpoints and uses `IPolicyConfig` to set and verify Console and Multimedia defaults. Communications and capture defaults are left alone. A restore endpoint ID and name are persisted in settings and refreshed from the current active non-Fractal output immediately before each headset switch. If Fractal is already selected, the previous speaker preference is preserved. The app does not currently register endpoint-change callbacks; manual selections are captured at the next headset switch rather than continuously tracked.
+
+The sections below describe the earlier discovery stage, not unfinished implementation work. The referenced raw `reference/` folder has been removed. Current limitations and remaining behavior questions are recorded in `../ai/AI_CONTEXT.md` and `../app-requirements/open-questions.md`.
+
+## Historical Reference Code
 
 `reference/hypothesis-tests/dotnet-hid-coreaudio/Program.cs` implements a Windows Core Audio notification logger. It listens for render-device events and logs:
 
@@ -12,16 +18,16 @@ Status: Draft
 - `OnDefaultDeviceChanged`
 - `OnPropertyValueChanged`
 
-The current code is read-only and does not switch audio devices.
+That reference code was read-only and did not switch audio devices.
 
-## Desired Future Behavior
+## Original Desired Behavior
 
 The app should switch the Windows default render endpoint between:
 
 - Fractal Scape headset output.
 - The specific non-headphone output device selected by the user in Windows audio output settings when the headphone is off.
 
-## Technical Work Needed
+## Original Technical Work Plan
 
 - Enumerate render endpoints and expose stable endpoint IDs.
 - Determine whether Windows exposes the user's chosen non-headphone output device reliably after the app switches to the headphone.

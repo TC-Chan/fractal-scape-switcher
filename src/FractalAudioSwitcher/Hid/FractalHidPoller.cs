@@ -21,6 +21,7 @@ internal sealed class FractalHidPoller
     private readonly AppSettings _settings;
     private readonly AppLogger _logger;
     private readonly HidDeviceEnumerator _enumerator = new();
+    private HidDeviceInfo? _lastLoggedInterface;
 
     public FractalHidPoller(AppSettings settings, AppLogger logger)
     {
@@ -36,6 +37,7 @@ internal sealed class FractalHidPoller
 
         if (devices.Count == 0)
         {
+            _lastLoggedInterface = null;
             return new HeadsetStatus(HeadsetState.Off, "Fractal Scape dongle HID device is gone.", null);
         }
 
@@ -44,10 +46,7 @@ internal sealed class FractalHidPoller
             .ThenByDescending(device => device.InputReportByteLength.GetValueOrDefault())
             .First();
 
-        _logger.Info("Selected HID interface usagePage=" + FormatHex(selected.UsagePage) +
-            " usage=" + FormatHex(selected.Usage) +
-            " input=" + selected.InputReportByteLength +
-            " output=" + selected.OutputReportByteLength);
+        LogSelectedInterface(selected);
 
         try
         {
@@ -64,6 +63,21 @@ internal sealed class FractalHidPoller
             _logger.Warn("HID status poll failed: " + ex.Message);
             return new HeadsetStatus(HeadsetState.Unknown, "HID status poll failed: " + ex.Message, null);
         }
+    }
+
+    private void LogSelectedInterface(HidDeviceInfo selected)
+    {
+        if (selected == _lastLoggedInterface)
+        {
+            return;
+        }
+
+        _logger.Info("Selected HID interface usagePage=" + FormatHex(selected.UsagePage) +
+            " usage=" + FormatHex(selected.Usage) +
+            " input=" + selected.InputReportByteLength +
+            " output=" + selected.OutputReportByteLength +
+            " path=" + selected.DevicePath);
+        _lastLoggedInterface = selected;
     }
 
     private static int IsPreferredStatusInterface(HidDeviceInfo device)

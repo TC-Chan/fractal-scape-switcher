@@ -1,3 +1,5 @@
+using System.Security.Principal;
+
 namespace FractalAudioSwitcher;
 
 static class Program
@@ -14,7 +16,22 @@ static class Program
             return;
         }
 
-        ApplicationConfiguration.Initialize();
-        Application.Run(new Tray.FractalApplicationContext());
-    }    
+        using var identity = WindowsIdentity.GetCurrent();
+        var userId = identity.User!.Value;
+        using var instanceMutex = new Mutex(true, @"Local\FractalAudioSwitcher-" + userId, out var firstInstance);
+        if (!firstInstance)
+        {
+            return;
+        }
+
+        try
+        {
+            ApplicationConfiguration.Initialize();
+            Application.Run(new Tray.FractalApplicationContext());
+        }
+        finally
+        {
+            instanceMutex.ReleaseMutex();
+        }
+    }
 }

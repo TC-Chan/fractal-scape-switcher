@@ -34,6 +34,7 @@ internal sealed class NotificationService
         _notifyIcon.BalloonTipTitle = "Fractal Audio Switcher";
         _notifyIcon.BalloonTipText = message;
         _notifyIcon.BalloonTipIcon = ToolTipIcon.None;
-        _notifyIcon.ShowBalloonTip(2000);
+        // Modern Windows controls the actual display time through system settings.
+        _notifyIcon.ShowBalloonTip(1500);
     }
 }

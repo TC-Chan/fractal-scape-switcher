@@ -2,6 +2,12 @@
 
 Status: Draft / partially validated
 
+## Current Production Mapping (2026-10-26 Source Review)
+
+The production poller prefers the `0xFF00` / usage `0x0001` / 64-byte interface and sends `02 F1 21`. It treats device removal, a zeroed report, read timeout, or an `F1 21` response with index 19 equal to zero as Off. An otherwise recognized `F1 21` response is On; unexpected responses and other read failures are Unknown.
+
+This summarizes code, not new protocol validation. Timeout-as-Off differs from the proposed mapping below. Exact presence-byte and response-length rules still need scenario-based confirmation before changes. Historical reference paths below describe the removed discovery materials.
+
 ## Device Identity
 
 Observed Fractal Scape dongle:

@@ -18,6 +18,8 @@ internal sealed class SwitchCoordinator : IDisposable
     private readonly CancellationTokenSource _stopping = new();
     private Task? _loop;
     private HeadsetState _lastActedState = HeadsetState.Unknown;
+    private HeadsetState? _lastLoggedState;
+    private string? _lastLoggedReason;
 
     public SwitchCoordinator(
         AppSettings settings,
@@ -49,13 +51,23 @@ internal sealed class SwitchCoordinator : IDisposable
 
         LogAudioEndpoints();
 
+        // Respect an already selected speaker before the first Off state can use an old saved ID.
+        try
+        {
+            _audio.CaptureCurrentDefaultAsRestoreEndpoint();
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("Could not refresh restore endpoint at startup", ex);
+        }
+
         while (!_stopping.IsCancellationRequested)
         {
             try
             {
                 var status = await _hidPoller.PollAsync(_stopping.Token).ConfigureAwait(false);
                 _statusChanged(status);
-                _logger.Info("Observed headset state=" + status.State + " reason=" + status.Reason);
+                LogObservedStatus(status);
 
                 if (_debouncer.Update(status.State, DateTimeOffset.Now, out var stableState))
                 {
@@ -80,6 +92,18 @@ internal sealed class SwitchCoordinator : IDisposable
                 break;
             }
         }
+    }
+
+    private void LogObservedStatus(HeadsetStatus status)
+    {
+        if (status.State == _lastLoggedState && status.Reason == _lastLoggedReason)
+        {
+            return;
+        }
+
+        _logger.Info("Observed headset state=" + status.State + " reason=" + status.Reason);
+        _lastLoggedState = status.State;
+        _lastLoggedReason = status.Reason;
     }
 
     private Task HandleStableStateAsync(HeadsetState state, string reason)
@@ -118,7 +142,7 @@ internal sealed class SwitchCoordinator : IDisposable
             return false;
         }
 
-        _audio.CaptureRestoreEndpointIfNeeded(headset);
+        _audio.CaptureRestoreEndpointBeforeSwitch(headset);
         return SwitchToEndpoint(headset, "headphone on: " + reason, notify: true);
     }
 

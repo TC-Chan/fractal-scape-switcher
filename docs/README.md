@@ -8,6 +8,7 @@ Use these files to keep future human and AI sessions aligned:
 - `ai/` - compact context, handoff notes, decision log, and AI collaboration rules.
 - `research/` - protocol findings, diagnostic observations, and external reference notes.
 - `templates/` - repeatable formats for change requests and session handoffs.
+- `build-and-publish.md` - build commands, reconstructed publish procedure, and verification checklist.
 
 ## Current Project Status
 
