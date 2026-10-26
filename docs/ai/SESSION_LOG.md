@@ -1,5 +1,12 @@
 # Session Log
 
+## 2026-10-26 - Clean Up The User Handoff
+
+- User objected to scattered generated folders and lack of a discoverable root executable. Added `packaging/Setup.cs`, a Windows .NET Framework bootstrap embedding the self-contained ZIP and launching the existing per-user installer. Build script now generates root `FractalAudioSwitcher-Setup.exe` and keeps developer output under ignored `artifacts/`.
+- Archived older generated publish/root bin/root obj outputs under `artifacts/archive/development-builds-20261026/`, retaining settings backups and raw logs. An old running startup-review process locked its directory; retained that directory rather than stopping the user's app.
+- Updated root README and current handoff documentation to point to Setup instead of buried review ZIPs. Existing installation behavior, app polling, and audio logic were not changed.
+- Verification: root setup executed in extract-only mode and its embedded ZIP checksum matched the built package. The extracted payload passed fresh/repeated isolated installation and runtime startup checks using Windows PowerShell 5.1. No live installation/startup settings were modified.
+
 ## 2026-10-26 - Version 1.1.0 Package And 500 ms Polling
 
 - User approved 500 ms polling, requested an install package with reliable Windows startup, and authorized Git push.

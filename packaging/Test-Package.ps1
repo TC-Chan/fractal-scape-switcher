@@ -2,7 +2,7 @@
 param([Parameter(Mandatory = $true)][string]$PackageDirectory)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
-$testRoot = Join-Path $repo ('publish\package-checks-' + [guid]::NewGuid().ToString('N'))
+$testRoot = Join-Path $repo ('artifacts\checks-' + [guid]::NewGuid().ToString('N'))
 $destination = Join-Path $testRoot 'installed-app'
 $config = Join-Path $testRoot 'settings\config.json'
 New-Item -ItemType Directory -Path (Split-Path $config) -Force | Out-Null

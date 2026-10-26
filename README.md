@@ -8,9 +8,9 @@ The initial build was user-validated on 2026-05-16. It uses .NET 8 Windows Forms
 
 ## Use
 
-For a permanent setup, extract the Windows x64 install ZIP and double-click `Install.cmd` after exiting any running copy. It installs version 1.1.0 under `%LOCALAPPDATA%\Programs\FractalAudioSwitcher`, enables startup at sign-in, adds a Start menu shortcut and Windows uninstall entry, and launches the app. The package includes .NET, so no separate runtime installation is required. Polling is set to 500 ms, with a backup of any existing settings. See [packaging instructions](packaging/README.md).
+**Exit any running tray copy, then double-click `FractalAudioSwitcher-Setup.exe` in this folder.** No ZIP extraction or script launch is required. It installs version 1.1.0 under `%LOCALAPPDATA%\Programs\FractalAudioSwitcher`, enables startup at sign-in, adds a Start menu shortcut and Windows uninstall entry, and launches the app. The app includes .NET, so no separate runtime installation is required. Polling is set to 500 ms, with a backup of any existing settings. See [packaging instructions](packaging/README.md).
 
-Run `publish/FractalAudioSwitcher/FractalAudioSwitcher.exe` with its `Assets` folder alongside it. The tray menu shows device status, **Start with Windows**, and **Exit**. Active switching is enabled by default. Startup registration points to the executable's current location; keep that location stable.
+After installation, open **Fractal Audio Switcher** from Start, or let it start automatically at sign-in. The tray menu shows device status, **Start with Windows**, and **Exit**. Active switching is enabled by default. Run the installed copy rather than old review builds.
 
 The app switches Console and Multimedia render defaults and leaves Communications and microphone defaults alone. At startup and immediately before switching to Fractal, it refreshes the saved restore target from the currently selected active non-Fractal output. If Fractal is already selected, it preserves the last remembered speaker. Starting with your desired speaker already selected replaces an outdated saved target before the first headset state is processed.
 
@@ -25,4 +25,4 @@ The app switches Console and Multimedia render defaults and leaves Communication
 - [Remaining questions](docs/app-requirements/open-questions.md)
 - [Installer source, build, and package verification](packaging/README.md)
 
-The publish folder is ignored by Git. A source checkout does not include a release executable.
+`src/`, `tests/`, `docs/`, and `packaging/` contain maintained project files. `artifacts/` contains ignored developer build output, archived review builds, and verification files; it is not the installation location. The root setup executable is generated and ignored by Git. A fresh source checkout requires running the package build script to create it.

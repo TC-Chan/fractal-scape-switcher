@@ -1,5 +1,11 @@
 # AI Context
 
+## Latest Handoff Layout
+
+User objected to scattered review builds and the hidden ZIP handoff. Root `FractalAudioSwitcher-Setup.exe` is now the intended entry point: a self-extracting .NET Framework setup bootstrap embedding the self-contained app ZIP, using the existing tested per-user installer. Exit old tray copies before installing. Build script creates that root setup and puts developer output under ignored `artifacts/`.
+
+Earlier `publish/`, root `bin/`, and root `obj/` build/test clutter was archived under `artifacts/archive/development-builds-20261026/`, preserving settings backups and logs. An in-use old startup-review directory could not be fully moved; leave it alone until its process exits. Do not repeatedly generate new user-facing review directories. Current entry instructions supersede older ZIP/review paths below.
+
 ## Latest State: Version 1.1.0 Install Package
 
 User approved reducing polling frequency from 250 ms to 500 ms, creating a permanent installation with Windows sign-in startup, and pushing the completed changes to GitHub. Defaults are now polling/debounce/read timeout 500 ms each.

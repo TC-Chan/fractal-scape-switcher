@@ -1,5 +1,7 @@
 # Next Steps
 
+Current user-facing entry point: root `FractalAudioSwitcher-Setup.exe`. Exit the running tray copy, then double-click Setup. New developer outputs belong under `artifacts/`, not at root or in `publish/`. Earlier ZIP handoff paths below are historical; old build/test output is preserved in `artifacts/archive/development-builds-20261026/`. The remaining old startup-review directory is in use and should only be cleaned after that process exits.
+
 ## Current Priority: Install Version 1.1.0
 
 User approved 500 ms polling, a permanent per-user install package with sign-in startup, and pushing source changes to GitHub. Source default is now 500 ms, with 500 ms debounce/read timeout. Package installer updates existing settings to 500 ms after backing them up.

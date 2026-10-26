@@ -1,5 +1,9 @@
 # Build and Publish
 
+## Current User Handoff
+
+Double-click `FractalAudioSwitcher-Setup.exe` at the repository root after exiting existing tray copies. The setup embeds and extracts the package automatically. Developer builds and ZIPs now go under ignored `artifacts/`; older review builds and verification folders were archived under `artifacts/archive/development-builds-20261026/`. Any remaining `publish/FractalAudioSwitcher-startup-review` folder is locked by an old running process and can be removed once that copy exits; do not use it to launch the app.
+
 ## Installable Package (Version 1.1.0)
 
 The current install package bundles .NET and sets polling to 500 ms. Build it with `packaging/Build-Package.ps1`; see `packaging/README.md` for installation, uninstall, and isolated verification. Ready ZIP: `publish/FractalAudioSwitcher-1.1.0/FractalAudioSwitcher-Windows-x64.zip`.
