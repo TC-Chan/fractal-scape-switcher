@@ -1,5 +1,69 @@
 # Session Log
 
+## 2026-10-26 - Clean Up The User Handoff
+
+- User objected to scattered generated folders and lack of a discoverable root executable. Added `packaging/Setup.cs`, a Windows .NET Framework bootstrap embedding the self-contained ZIP and launching the existing per-user installer. Build script now generates root `FractalAudioSwitcher-Setup.exe` and keeps developer output under ignored `artifacts/`.
+- Archived older generated publish/root bin/root obj outputs under `artifacts/archive/development-builds-20261026/`, retaining settings backups and raw logs. An old running startup-review process locked its directory; retained that directory rather than stopping the user's app.
+- Updated root README and current handoff documentation to point to Setup instead of buried review ZIPs. Existing installation behavior, app polling, and audio logic were not changed.
+- Verification: root setup executed in extract-only mode and its embedded ZIP checksum matched the built package. The extracted payload passed fresh/repeated isolated installation and runtime startup checks using Windows PowerShell 5.1. No live installation/startup settings were modified.
+
+## 2026-10-26 - Version 1.1.0 Package And 500 ms Polling
+
+- User approved 500 ms polling, requested an install package with reliable Windows startup, and authorized Git push.
+- Changed default polling to 500 ms; retained 500 ms debounce/read timeout and requested native notification duration of 1500 ms (actual duration remains Windows-controlled).
+- Added per-user install/uninstall/build/test scripts and app version 1.1.0. Installer bundles runtime/assets, uses `%LOCALAPPDATA%\Programs\FractalAudioSwitcher`, backs up settings and updates polling, preserves speaker preferences, registers sign-in startup/Start menu/uninstall, and launches. Requires closing existing tray copies instead of killing them. Uninstall validates its fixed absolute target/marker and retains user settings/logs.
+- All 34 regression checks passed. Final self-contained ZIP extracted and tested through Windows PowerShell 5.1 for fresh install/reinstall, settings backup/preservation, correct 500 ms polling, installed assets/runtime, and successful guarded executable startup. No live app installation, audio switching, startup registration, or user config modification occurred during packaging. User will install.
+- Final package: `publish/FractalAudioSwitcher-1.1.0/FractalAudioSwitcher-Windows-x64.zip`. SHA-256: `113ACD1697193B8487971CB961DE0A4814D610F71E43180ECC948FB8F8601BD3`.
+- Runtime packages were available locally. Local build explicitly skipped unavailable online audit metadata; build script keeps auditing enabled unless `-SkipOnlineAudit` is supplied. No installer engine download was needed.
+- Fetched origin/dev and confirmed it matched the local base before preparing the authorized commit/push. Generated packages/test outputs remain ignored by Git.
+
+## 2026-10-26 - Polling Speed And Notification Timing
+
+- User requested 1.5-second notifications and reported delayed On/Off switching.
+- Reduced default polling delay from 1500 to 250 ms. Kept 500 ms debounce/read timeout and existing HID/state/switching behavior.
+- Backed up live settings under `publish/settings-backups/` and changed only PollIntervalMs from 1500 to 250 using approved filesystem access. Verified the saved value; restart required. No audio defaults or startup registration changed.
+- Changed native notification duration argument from 2000 to 1500 ms. Verified Microsoft documentation says modern Windows ignores that argument in favor of system settings and explained that exact dismissal is not enforced. Kept native notifications.
+- Added 12 timing/default regression checks; all 34 preference/timing checks passed. Published successfully to `publish/FractalAudioSwitcher-speed-review/` with command-line NuGetAudit=false as in prior local builds.
+- Physical timing, notification duration, and earlier user-facing checks remain unverified. Old published builds and raw logs preserved.
+
+## 2026-10-26 - Correct Startup Preference Capture
+
+- User's screenshot showed a restore-unavailable warning immediately after launch. The 22:18:54 log confirmed Beosound active/default, followed by the false restore failure during initial Off handling.
+- Corrected the missed startup path: refresh the current active non-Fractal output once before processing headset state, even when an old target is already saved. Preserve the saved preference when the default is Fractal or unavailable; log startup capture exceptions and continue.
+- User clarified that boot normally starts with an external non-Fractal speaker, which this behavior now respects.
+- All 22 preference regression checks passed (four startup-specific additions). Release build passed with zero warnings/errors. Published separately to `publish/FractalAudioSwitcher-startup-review/`; prior builds preserved.
+- No live settings, audio defaults, startup registration, or raw logs changed during verification. Actual startup warning suppression and physical On/Off switching await user testing.
+
+## 2026-10-26 - Restore Target Refresh
+
+- User reported successful switches to Fractal but failure to switch back and deferred the earlier physical tests.
+- Read existing settings and logs: saved Beosound ID ended in `ef7f3b07-822d-49fe-8317-04c0ab6e6b22`, while active Beosound endpoint in October 24/26 logs used `c4a636d1-5cd8-4bab-8d97-59b31e4448cc`. Logs recorded restore-unavailable warnings and successful Fractal switches.
+- User explicitly authorized remembering the current non-Fractal output before each headset switch. Removed the capture-once guard on that path, added shared active/non-headset capture checks, and avoided redundant preference writes.
+- Added 18 regression checks against production saving logic using isolated settings: outdated ID replacement, changing speaker between cycles, reload persistence, renamed speakers, absent/inactive defaults, headset exclusion by resolved ID/configured ID/name, and preservation of timing preferences.
+- Build succeeded; initial build retained the earlier NU1900 metadata warning. Tests and publishing succeeded with command-line NuGetAudit=false, without changing project audit settings.
+- Published to `publish/FractalAudioSwitcher-restore-review/`, retaining previous builds. Live settings were read only; raw logs and startup registration were not changed. No hardware polling or active audio switching test was performed. User must select the intended speaker before the next headset-on transition for the outdated saved entry to be replaced.
+
+## 2026-10-26 - Low-Risk Runtime Maintenance
+
+- User authorized the three proposed maintenance changes after reviewing the plan.
+- Added a current-user/session named mutex to normal startup. Duplicate copies exit before app initialization; existing diagnostic dispatch remains separate.
+- Fixed PNG icon ownership using a cloned managed icon and guaranteed destruction of the temporary native handle.
+- Suppressed identical routine state/reason and HID interface messages. Interface logs include device path; device absence resets the selection cache. Warnings/errors and switching decisions are unchanged.
+- Built in Release successfully with zero warnings/errors before publishing.
+- Isolated Windows checks passed: built/copied/published duplicate executables exit successfully, mutex is available after normal release and helper termination, 1000 PNG icon create/use/dispose cycles show no GUI resource growth, theme/white icons produce usable images, and logging retains transitions/reasons/metadata changes/reconnection reset/repeated warnings/errors.
+- Verification harness is local under ignored `publish/verification-20261026/`. It exercises production sources without hardware polling or active switching. Reconnection reset is simulated; physical reconnect remains unverified.
+- Published to separate `publish/FractalAudioSwitcher-review/`, preserving the previous executable. Publish succeeded with NU1900 (online vulnerability metadata unavailable).
+- Actual headset transitions, visible tray/theme behavior, normal UI Exit/relaunch, and login startup remain pending user confirmation. No higher-risk items were changed; existing settings, startup registration, and raw app logs were not modified.
+
+## 2026-10-26 - Source Review And Documentation Refresh
+
+- Reviewed production code, requirements, research, and historical validation without launching the app or diagnostics.
+- Added a root README and build/publish guide. Original publish invocation was not recorded; documented a reconstructed Windows x64 framework-dependent single-file command with external assets, explicitly not rerun or release-validated.
+- Updated stale research descriptions and open questions to distinguish implemented choices from unresolved behavior.
+- Recorded source-review findings: retry control flow, persistent restore target, timeout mapping mismatch, effective debounce latency, and background maintenance opportunities.
+- User authorized documentation cleanup only at this stage; duplicate-instance protection, icon handle cleanup, and logging reduction remain proposals for discussion.
+- Verification: reviewed documentation against source and local release artifacts; no source, project configuration, published executable, settings, startup entry, or logs were changed. No build or hardware test was run for this documentation-only work.
+
 ## 2026-05-16 - Project Kickoff Documentation
 
 Summary:

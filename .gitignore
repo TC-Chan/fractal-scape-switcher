@@ -2,6 +2,8 @@
 bin/
 obj/
 publish/
+artifacts/
+/FractalAudioSwitcher-Setup.exe
 
 # Visual Studio / user-local files
 .vs/

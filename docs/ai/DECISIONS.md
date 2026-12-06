@@ -1,5 +1,37 @@
 # Decision Log
 
+## 2026-10-26 - 500 ms Polling And Permanent Per-User Package
+
+Decision: user selected 500 ms polling as a compromise between responsiveness and repeated device enumeration. Keep 500 ms debounce/read timeout. Package version 1.1.0 with a bundled Windows x64 .NET runtime and a PowerShell installer launched by Install.cmd, using a fixed per-user folder, sign-in startup, Start menu shortcut, and uninstall registration. Preserve settings/logs; back up settings before changing polling. User performs installation.
+
+Reason: user requested lower polling frequency, reliable startup, an installable package, and Git push. A bundled runtime avoids a separate prerequisite. No external installer compiler is required.
+
+Status: implemented; 34 regression checks and isolated final-ZIP installation checks passed. Actual user installation/sign-in behavior remains pending.
+
+## 2026-10-26 - Faster Polling With Existing Confirmation Rules
+
+Decision: reduce the polling delay to 250 ms while retaining the 500 ms debounce and read timeout. Update the owner's existing 1500 ms polling setting with a backup. Request 1500 ms for native notifications without replacing their UI.
+
+Reason: user requested shorter notifications and reported slow switching in both directions. More frequent observations reduce waiting without changing report classification or removing debounce. Native Windows notification duration remains OS-controlled; this limitation was explained.
+
+Status: implemented; 34 regression checks and publishing passed. Hardware speed and actual notification duration not verified.
+
+## 2026-10-26 - Respect The Already Selected Output At Startup
+
+Decision: refresh the remembered active non-Fractal default at app startup before processing the first headset state, as well as before switching to the headset. Do not overwrite the speaker preference when Fractal or no suitable default is selected.
+
+Reason: confirmed startup warning caused by a stale target despite Beosound already being the active Windows default. User clarified normal boot uses an external speaker.
+
+Status: implemented; build and preference checks passed. Physical confirmation pending.
+
+## 2026-10-26 - Refresh Restore Preference Before Headset Switching
+
+Decision: replace the capture-once behavior with a fresh capture of the current active non-Fractal Windows output immediately before each automatic headset switch. Persist its current ID and name. Preserve the prior preference if Fractal is already default or no suitable current output exists, and prevent initial Off capture from remembering Fractal.
+
+Reason: logs confirmed the saved speaker ID was outdated. The user chose refreshing the actual current Windows selection instead of relying indefinitely on the original saved ID.
+
+Status: explicitly approved and implemented. Isolated regression checks passed; physical validation deferred by the user. Stable ID lookup, name-based recovery, continuous default tracking, and retry behavior are outside this change.
+
 Record durable decisions here. Keep entries short and dated.
 
 ## 2026-05-16 - Documentation-First Kickoff

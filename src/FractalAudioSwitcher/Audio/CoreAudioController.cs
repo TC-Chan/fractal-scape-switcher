@@ -101,41 +101,46 @@ internal sealed class CoreAudioController : IDisposable
 
     public void CaptureCurrentDefaultAsRestoreEndpoint()
     {
-        if (HasRestoreEndpointConfigured())
-        {
-            return;
-        }
-
         var current = GetDefaultRenderEndpoint(ERole.eMultimedia) ?? GetDefaultRenderEndpoint(ERole.eConsole);
-        if (current is null)
+        if (TryRememberRestoreEndpoint(current, null, _settings, _settingsStore))
         {
-            _logger.Info("No current default render endpoint was available to capture as restore target.");
-            return;
+            _logger.Info("Captured current default as restore endpoint: " + current!.FriendlyName + " | " + current.Id);
         }
-
-        _settings.RestoreEndpointId = current.Id;
-        _settings.RestoreEndpointNameHint = current.FriendlyName;
-        _settingsStore.Save(_settings);
-        _logger.Info("Captured current default as restore endpoint: " + current.FriendlyName + " | " + current.Id);
     }
 
-    public void CaptureRestoreEndpointIfNeeded(AudioEndpoint headset)
+    public void CaptureRestoreEndpointBeforeSwitch(AudioEndpoint headset)
     {
-        if (!string.IsNullOrWhiteSpace(_settings.RestoreEndpointId))
-        {
-            return;
-        }
-
         var current = GetDefaultRenderEndpoint(ERole.eMultimedia) ?? GetDefaultRenderEndpoint(ERole.eConsole);
-        if (current is null || current.Id == headset.Id)
+        if (TryRememberRestoreEndpoint(current, headset, _settings, _settingsStore))
         {
-            return;
+            _logger.Info("Refreshed restore endpoint before headset switch: " + current!.FriendlyName + " | " + current.Id);
+        }
+    }
+
+    internal static bool TryRememberRestoreEndpoint(
+        AudioEndpoint? current,
+        AudioEndpoint? headset,
+        AppSettings settings,
+        AppSettingsStore settingsStore)
+    {
+        // Never replace the speaker preference with the headset or an unavailable output.
+        if (current is null || current.State != DeviceState.Active ||
+            current.Id == headset?.Id || current.Id == settings.HeadsetEndpointId ||
+            (!string.IsNullOrWhiteSpace(settings.HeadsetEndpointNameHint) &&
+             current.FriendlyName.Contains(settings.HeadsetEndpointNameHint, StringComparison.OrdinalIgnoreCase)))
+        {
+            return false;
         }
 
-        _settings.RestoreEndpointId = current.Id;
-        _settings.RestoreEndpointNameHint = current.FriendlyName;
-        _settingsStore.Save(_settings);
-        _logger.Info("Captured restore endpoint: " + current.FriendlyName + " | " + current.Id);
+        if (settings.RestoreEndpointId == current.Id && settings.RestoreEndpointNameHint == current.FriendlyName)
+        {
+            return false;
+        }
+
+        settings.RestoreEndpointId = current.Id;
+        settings.RestoreEndpointNameHint = current.FriendlyName;
+        settingsStore.Save(settings);
+        return true;
     }
 
     public bool IsDefault(AudioEndpoint endpoint)

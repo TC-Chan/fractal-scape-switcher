@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/FractalAudioSwitcher/Audio/*.cs" Link="Audio/%(Filename)%(Extension)" />
+    <Compile Include="../../src/FractalAudioSwitcher/Configuration/*.cs" Link="Configuration/%(Filename)%(Extension)" />
+    <Compile Include="../../src/FractalAudioSwitcher/Logging/*.cs" Link="Logging/%(Filename)%(Extension)" />
+    <Compile Include="../../src/FractalAudioSwitcher/Hid/HeadsetState.cs" Link="Hid/HeadsetState.cs" />
+    <Compile Include="../../src/FractalAudioSwitcher/Switching/DebouncedStateTracker.cs" Link="Switching/DebouncedStateTracker.cs" />
+  </ItemGroup>
+</Project>
